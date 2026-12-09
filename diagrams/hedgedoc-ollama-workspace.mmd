@@ -1,0 +1,24 @@
+flowchart LR
+    user[Team user]
+    browser[User browser]
+    proxy[TLS reverse proxy]
+    subgraph workspace[On-premise workspace]
+        hedgedoc[HedgeDoc]
+        postgres[(PostgreSQL)]
+        uploads[(Persistent upload storage)]
+        helper[Local helper or internal AI proxy]
+        ollama[Ollama API<br/>127.0.0.1:11434]
+        model[(Approved staged model)]
+        backup[(Protected backups)]
+    end
+    user --> browser
+    browser <-->|TLS| proxy
+    proxy -->|HedgeDoc traffic| hedgedoc
+    hedgedoc <-->|Notes and revisions| postgres
+    hedgedoc <-->|Uploaded images| uploads
+    hedgedoc -.->|Authenticated note download| helper
+    helper <-->|Local inference| ollama
+    ollama --> model
+    helper -->|Suggestions for review| user
+    postgres -->|Daily backup| backup
+    uploads -->|Daily backup| backup
